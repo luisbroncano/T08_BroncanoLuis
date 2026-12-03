@@ -1,0 +1,10 @@
+Original: 48/12 filas; 8 vigas compartidas: V002 V003 V004 V006 V007 V008 V009 V011
+Train (45 filas): V000 V001 V003 V004 V005 V006 V008 V009 V011
+Test (15 filas): V002 V007 V010
+Intersección train/test: 0 vigas. Cobertura: 12/12.
+Escalador: 45.0 filas; media y varianza verificadas en train.
+Media de L (m): train=3.524859; global=3.683884
+MAE Euler-Bernoulli V002: 0.023401 mm
+MAE Euler-Bernoulli V007: 0.018480 mm
+MAE Euler-Bernoulli V010: 0.025869 mm
+MAE Euler-Bernoulli test: 0.022583 mm
