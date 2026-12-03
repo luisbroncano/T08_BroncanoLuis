@@ -1,0 +1,49 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,tabularx,array,amsmath,xcolor,url}
+\definecolor{azul}{HTML}{18475B}
+\newcommand{\titulo}[1]{\par\bigskip{\large\sffamily\bfseries\color{azul}#1}\par\smallskip}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.27}
+\renewcommand{\refname}{Referencias}
+\begin{document}
+{\small\sffamily UNIVERSIDAD DE SANTIAGO DE CHILE\\Ingeniería Civil en Obras Civiles · Herramientas Computacionales para Ingeniería II}\par
+\medskip
+{\color{azul}\LARGE\bfseries Diagnóstico de fuga de información en vigas}\par
+Luis Ángel Broncano Marcelo \hfill Unidad 4 · Test 08 · 3 de diciembre de 2026
+\par\smallskip\hrule
+\titulo{¿Qué debe representar el conjunto de prueba?}
+El uso previsto es estimar la flecha de una viga nueva. Las 60 filas del CSV corresponden a 12 estructuras sintéticas. En los cinco casos de cada estructura se mantienen la luz, la sección y el módulo elástico, mientras cambia la carga. Si una viga aparece a ambos lados de la división, el modelo puede reconocer su rigidez y aprovechar la relación entre carga y flecha que ya observó para esa misma estructura.
+\titulo{Auditoría del procedimiento original}
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.34\linewidth}@{}}
+\toprule\textbf{Riesgo y causa}&\textbf{Efecto en la evaluación}&\textbf{Corrección y prueba}\\\midrule
+Casos correlacionados. La división aleatoria toma filas individuales.&Con semilla 7, las 12 filas de prueba pertenecen a ocho vigas presentes en entrenamiento. El error podría subestimar el de una viga nueva.&Separar por \texttt{beam\_id}. Una aserción comprueba que la intersección de IDs está vacía.\\\addlinespace
+Escalamiento global. El original calcula media y varianza antes de dividir.&Las geometrías y cargas de prueba influyen en la representación que recibe el entrenamiento. La evaluación pierde independencia \cite{sklearn}.&Ajustar con las 45 filas de entrenamiento y transformar ambos conjuntos. Comparar media y varianza con las calculadas directamente en entrenamiento.\\\addlinespace
+Control limitado a dimensiones. El original descarta los IDs y sólo imprime tamaños.&Una partición contaminada pasa el control. Además, contar 12 filas de prueba como observaciones independientes exagera la evidencia disponible.&Conservar IDs fuera de las entradas. Verificar cinco casos por viga, cobertura de los 12 grupos y ausencia de pares viga--caso duplicados.\\
+\bottomrule\end{tabularx}}
+\titulo{Resultado de la corrección}
+\texttt{GroupShuffleSplit} con semilla 7 reserva el 20\,\% de los grupos, redondeado hacia arriba a tres vigas completas. Entrenan V000, V001, V003, V004, V005, V006, V008, V009 y V011 (45 filas). Se evalúan V002, V007 y V010 (15 filas). La unión contiene las 12 vigas y la intersección contiene cero. Para la luz, el escalador obtiene una media de 3,524859 m en entrenamiento. El ajuste original habría utilizado 3,683884 m al incluir todo el CSV.
+\newpage
+{\small\sffamily HERRAMIENTAS COMPUTACIONALES PARA INGENIERÍA II \hfill UNIDAD 4 · TEST 08}\par\smallskip\hrule
+\titulo{Función de una partición de validación}
+Si se compararan modelos o hiperparámetros, consultar repetidamente el resultado del test permitiría adaptar las decisiones a sus tres vigas. Una alternativa es reservar dos de las nueve vigas de desarrollo para validación y usar siete para ajustar el modelo y el escalador. Con modelos y decisiones fijados, las tres vigas de test servirían para una única evaluación final. Dado el bajo número de estructuras, también se podría rotar la validación por grupos dentro de las nueve vigas y reajustar el escalador en cada pliegue.
+\titulo{Referencia física independiente de las etiquetas}
+Se considera un voladizo prismático con empotramiento ideal y una fuerza transversal puntual estática \(P\) en el extremo libre. Bajo elasticidad lineal, material homogéneo, pequeñas deformaciones y flexión de Euler--Bernoulli, las secciones permanecen planas y normales al eje deformado. Para una viga esbelta se desprecia la deformación por cortante. La magnitud de la flecha de punta, en el sentido de la carga, es \cite{fisica}
+\[
+ I=\frac{bh^3}{12},\qquad \delta_{\rm EB}=\frac{|P|L^3}{3EI},\qquad
+ \delta_{\rm EB}[\mathrm{mm}]=1000\,\delta_{\rm EB}[\mathrm{m}].
+\]
+La altura \(h\) se mide en la dirección de flexión. Con \(b,h,L\) en m, \(I\) en m\(^4\), \(P\) en N y \(E\) en Pa, el cociente tiene unidades de m. La referencia usa las magnitudes originales del CSV. La etiqueta \texttt{delta\_mm} interviene únicamente al calcular el error absoluto medio (MAE).
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+Viga de prueba & V002 & V007 & V010 & \textbf{Conjunto}\\\midrule
+Casos & 5 & 5 & 5 & 15\\
+MAE (mm) & 0,023401 & 0,018480 & 0,025869 & \textbf{0,022583}\\\bottomrule
+\end{tabular}
+\end{center}
+Cada viga tiene cinco cargas y, por ello, pesa lo mismo en el MAE conjunto. El origen declarado en el CSV incluye cortante, efecto que la referencia omite. Esto puede contribuir a la discrepancia. El MAE por sí solo no permite atribuirle todo el error ni extrapolar el resultado a estructuras reales.
+\titulo{Reproducibilidad y uso de IA}
+El archivo \texttt{pipeline\_corregido.py} ejecuta las pruebas y reproduce las cifras de \texttt{salida\_control.txt}. Se utilizó ChatGPT para auditar el código, implementar la corrección y redactar el informe. Los valores proceden de ejecutar Python sobre el CSV suministrado. Los datos son sintéticos y en este trabajo no se realizaron ensayos físicos ni simulaciones ANSYS.
+{\small\bibliographystyle{unsrt}\bibliography{referencias}}
+\end{document}
