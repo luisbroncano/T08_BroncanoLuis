@@ -1,0 +1,67 @@
+{
+  "actividad": "Unidad 4 - Test semanal de auditoria y limpieza de datos estructurales",
+  "fecha_generacion": "2026-12-10",
+  "archivo_entrada": "datos_calidad_test09.csv",
+  "archivo_salida": "datos_limpios.csv",
+  "politica": {
+    "faltantes": "No imputar. Rechazar la fila si falta cualquier campo de entrada requerido para interpretarla/reproducirla.",
+    "duplicados": "Eliminar solo copias exactas posteriores; conservar la primera ocurrencia. Duplicados no identicos de beam_id/case_id detienen el proceso para revision manual.",
+    "geometria": "Rechazar si L_m, b_m o h_m es menor o igual a cero.",
+    "material": "Rechazar E_Pa menor o igual a cero y nu fuera del intervalo fisicamente admisible (-1, 0.5) para material isotropo lineal.",
+    "unidades": "delta_valor se convierte a delta_mm usando unidad_delta: m x 1000; mm x 1. No se estiman factores a partir de los datos.",
+    "otros": "No se eliminan observaciones por ser estadisticamente extremas; se exige valor numerico finito y unidad reconocida.",
+    "deflexion_faltante": "No se rellena ni se reconstruye; se rechaza la fila."
+  },
+  "conteos": {
+    "filas_originales": 71,
+    "celdas_faltantes_originales": 2,
+    "filas_con_al_menos_un_faltante": 2,
+    "faltantes_por_columna": {
+      "beam_id": 0,
+      "case_id": 0,
+      "L_m": 0,
+      "b_m": 0,
+      "h_m": 0,
+      "E_Pa": 1,
+      "P_N": 1,
+      "nu": 0,
+      "delta_valor": 0,
+      "origen": 0,
+      "unidad_delta": 0
+    },
+    "duplicados_exactos_excedentes": 1,
+    "filas_con_geometria_imposible": 1,
+    "filas_con_E_Pa_invalido": 0,
+    "filas_con_nu_invalido": 0,
+    "filas_con_error_numerico": 0,
+    "unidades_originales": {"m": 7, "mm": 64},
+    "filas_m_convertidas_a_mm_y_conservadas": 7,
+    "filas_afectadas_unicas_rechazadas": 4,
+    "filas_finales": 67,
+    "vigas_originales": 14,
+    "vigas_finales": 14,
+    "celdas_faltantes_despues": 0,
+    "duplicados_exactos_despues": 0,
+    "filas_geometria_invalida_despues": 0
+  },
+  "filas_rechazadas": [
+    {"fila_datos_1based": 6, "linea_csv_con_encabezado": 7, "beam_id": "V013", "case_id": "C01", "motivos": ["valores_faltantes"]},
+    {"fila_datos_1based": 17, "linea_csv_con_encabezado": 18, "beam_id": "V015", "case_id": "C02", "motivos": ["valores_faltantes"]},
+    {"fila_datos_1based": 25, "linea_csv_con_encabezado": 26, "beam_id": "V016", "case_id": "C05", "motivos": ["geometria_imposible"]},
+    {"fila_datos_1based": 71, "linea_csv_con_encabezado": 72, "beam_id": "V013", "case_id": "C03", "motivos": ["duplicado_exacto_copia"]}
+  ],
+  "conversiones_m_a_mm": [
+    {"fila_datos_1based": 1, "linea_csv_con_encabezado": 2, "beam_id": "V012", "case_id": "C01", "delta_original_m": 0.000134946, "delta_mm": 0.13494599999999998, "factor": 1000},
+    {"fila_datos_1based": 12, "linea_csv_con_encabezado": 13, "beam_id": "V014", "case_id": "C02", "delta_original_m": 0.000856275, "delta_mm": 0.856275, "factor": 1000},
+    {"fila_datos_1based": 23, "linea_csv_con_encabezado": 24, "beam_id": "V016", "case_id": "C03", "delta_original_m": 0.002540405, "delta_mm": 2.540405, "factor": 1000},
+    {"fila_datos_1based": 34, "linea_csv_con_encabezado": 35, "beam_id": "V018", "case_id": "C04", "delta_original_m": 0.00095635, "delta_mm": 0.95635, "factor": 1000},
+    {"fila_datos_1based": 45, "linea_csv_con_encabezado": 46, "beam_id": "V020", "case_id": "C05", "delta_original_m": 0.00048766, "delta_mm": 0.48766, "factor": 1000},
+    {"fila_datos_1based": 56, "linea_csv_con_encabezado": 57, "beam_id": "V023", "case_id": "C01", "delta_original_m": 0.000124204, "delta_mm": 0.124204, "factor": 1000},
+    {"fila_datos_1based": 67, "linea_csv_con_encabezado": 68, "beam_id": "V025", "case_id": "C02", "delta_original_m": 0.000302765, "delta_mm": 0.30276499999999995, "factor": 1000}
+  ],
+  "archivos_generados": ["datos_limpios.csv", "particiones.json", "auditoria_filas.csv"],
+  "nota_origen": "La columna origen del CSV declara sintetico_analitico_con_cortante. No se atribuyen estos registros a ensayos experimentales ni a una ejecucion ANSYS/MAPDL.",
+  "columnas_extra_entrada": [],
+  "errores_parseo_numerico": {},
+  "valores_no_finitos": {}
+}
