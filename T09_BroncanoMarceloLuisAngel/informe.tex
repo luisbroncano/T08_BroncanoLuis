@@ -1,0 +1,96 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{top=1.45cm,bottom=1.45cm,left=1.65cm,right=1.65cm}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\definecolor{usachgreen}{RGB}{0,135,112}
+\hypersetup{hidelinks,pdfauthor={Luis Angel Broncano Marcelo},pdftitle={Auditoria y limpieza de datos estructurales - Test 2 U4}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\setlist[itemize]{leftmargin=1.25em,itemsep=1pt,topsep=2pt}
+\titleformat{\section}{\large\bfseries\color{black}}{}{0pt}{}[\vspace{-2pt}\color{usachgreen}\titlerule]
+\titlespacing*{\section}{0pt}{7pt}{4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{UNIVERSIDAD DE SANTIAGO DE CHILE} \textbar\ Facultad de Ingeniería}
+\fancyhead[R]{\small Unidad 4 | Auditoría de datos}
+\fancyfoot[L]{\small Ingeniería Civil en Obras Civiles}
+\fancyfoot[R]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{usachgreen}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{14pt}
+\begin{document}
+\small
+
+{\LARGE\bfseries Auditoría y limpieza de datos estructurales}\par
+{\large Test 2 (T09) -- Unidad 4 | Evidencia técnica}\par
+\vspace{2pt}
+\textbf{Estudiante:} Luis Angel Broncano Marcelo \hfill \textbf{Fecha:} 10 de diciembre de 2026\\
+\textbf{Carrera:} Ingeniería Civil en Obras Civiles -- USACH
+
+\section{Objetivo y procedimiento}
+Se auditó el archivo \texttt{datos\_calidad\_test09.csv}, con 71 registros y 14 identificadores de viga. El procedimiento revisa valores faltantes, duplicación exacta, dimensiones geométricas, valores numéricos y unidades de deflexión. La limpieza es determinista: no se imputan mediciones, no se eliminan valores por criterios estadísticos y cada fila rechazada queda identificada en \texttt{auditoria\_filas.csv} y \texttt{reporte\_calidad.json}.
+
+La variable objetivo se homogeneizó a milímetros usando exclusivamente la etiqueta de cada registro: $\Delta_{mm}=\Delta_m\,1000$ cuando \texttt{unidad\_delta=m}, y $\Delta_{mm}=\Delta_{valor}$ cuando la unidad es \texttt{mm}. El resultado conserva una sola columna, \texttt{delta\_mm}; las columnas originales \texttt{delta\_valor} y \texttt{unidad\_delta} se reemplazan para evitar ambigüedad.
+
+\section{Resultados antes y después}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+\textbf{Indicador} & \textbf{Original} & \textbf{Limpio}\\
+\midrule
+Filas & 71 & 67\\
+Celdas faltantes & 2 & 0\\
+Filas con al menos un faltante & 2 & 0\\
+Copias duplicadas exactas excedentes & 1 & 0\\
+Filas con geometría imposible & 1 & 0\\
+Deflexiones expresadas en m & 7 & 0\\
+Deflexiones expresadas en mm / columna canónica & 64 en mm & 67 en \texttt{delta\_mm}\\
+Vigas distintas & 14 & 14\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Se rechazaron cuatro filas únicas, sin solapamiento entre los defectos observados: (i) V013--C01, por ausencia de $E$; (ii) V015--C02, por ausencia de $P$; (iii) V016--C05, porque $b=-0{,}25\,m$ no es una dimensión geométrica admisible; y (iv) la segunda aparición de V013--C03, por ser una copia exacta. Los registros con entradas incompletas no se reconstruyeron y el duplicado conserva su primera aparición.
+
+Como ejemplo de conversión, V012--C01 registra $0{,}000134946\,m$, por lo que $\Delta=0{,}000134946\times1000=0{,}134946\,mm$. Se convirtieron siete filas válidas desde metros. El archivo de auditoría registra para cada una el valor original, la unidad y el resultado convertido.
+
+\newpage
+\section{Partición por estructura y control de fuga}
+La unidad de partición es \texttt{beam\_id}, no la fila individual: todos los casos de una misma viga quedan en un único subconjunto. Con semilla 42 se generó una asignación reproducible de 10/2/2 vigas. Las intersecciones train--validation, train--test y validation--test son vacías y los 14 identificadores se asignan exactamente una vez.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{lXr}
+\toprule
+\textbf{Subconjunto} & \textbf{IDs de vigas} & \textbf{Filas}\\
+\midrule
+Train & V014, V015, V017, V018, V019, V020, V021, V023, V024, V025 & 49\\
+Validation & V012, V016 & 9\\
+Test & V013, V022 & 9\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La muestra contiene solo 14 vigas independientes; validation y test tienen dos vigas cada uno. La partición controla la dependencia cruzada, pero las métricas de validación y prueba tendrían alta variabilidad y no permiten estimar de forma estable la generalización a una población amplia de estructuras. La separación se entrega para demostrar el procedimiento y evitar fuga, no como evidencia suficiente de desempeño predictivo.
+
+Si se aplica escalamiento, sus parámetros (por ejemplo, media y desviación estándar) deben ajustarse únicamente con train. Luego se aplica esa misma transformación, sin volver a ajustarla, a validation y test. Calcularlos con todos los datos permitiría que la distribución de los subconjuntos de evaluación influyera en el preprocesamiento, produciendo fuga de información y una evaluación optimista \cite{sklearnpitfalls}. Este control es coherente con el flujo habitual de preparación de datos y modelado descrito en la documentación de PyTorch \cite{pytorchbasics}.
+
+\section{Alcance, limitaciones y uso de IA}
+La columna \texttt{origen} identifica todos los registros como \texttt{sintetico\_analitico\_con\_cortante}. Por tanto, este conjunto no permite concluir que los valores provengan de ensayos de laboratorio ni de una simulación ANSYS/MAPDL; tampoco permite inferir precisión predictiva, validez experimental o generalización a otras tipologías de vigas. En esta actividad no se entrenó una red neuronal. Para evaluar desempeño se requiere ampliar el número de vigas independientes y disponer de datos de procedencia y validación física documentadas.
+
+\textbf{Declaración de uso de IA:} Se utilizó una herramienta generativa como apoyo para estructurar el procedimiento de auditoría, organizar el código y redactar el informe. Los conteos y conversiones informados se obtuvieron ejecutando el script sobre el CSV original y se verificaron mediante controles automatizados sobre los archivos generados. La herramienta generativa no se utilizó como fuente de validación numérica ni para inventar mediciones.
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+\end{document}
