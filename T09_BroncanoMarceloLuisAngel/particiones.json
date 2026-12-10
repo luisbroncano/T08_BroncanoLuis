@@ -1,0 +1,31 @@
+{
+  "fecha_generacion": "2026-12-10",
+  "unidad_experimental": "beam_id (viga completa; no la fila individual)",
+  "metodo": "Permutacion determinista de IDs ordenados con random.Random(seed), luego asignacion 10/2/2.",
+  "semilla": 42,
+  "tamano_por_vigas": {"train": 10, "validation": 2, "test": 2},
+  "particiones": {
+    "train": {
+      "beam_ids": ["V014", "V015", "V017", "V018", "V019", "V020", "V021", "V023", "V024", "V025"],
+      "numero_vigas": 10,
+      "numero_filas_limpias": 49
+    },
+    "validation": {
+      "beam_ids": ["V012", "V016"],
+      "numero_vigas": 2,
+      "numero_filas_limpias": 9
+    },
+    "test": {
+      "beam_ids": ["V013", "V022"],
+      "numero_vigas": 2,
+      "numero_filas_limpias": 9
+    }
+  },
+  "intersecciones": {"train_validation": [], "train_test": [], "validation_test": []},
+  "cobertura": {
+    "numero_vigas_originales": 14,
+    "numero_vigas_asignadas": 14,
+    "todos_los_ids_asignados_una_vez": true
+  },
+  "limitacion_estadistica": "La particion evita fuga entre casos de una misma viga, pero validation y test contienen solo 2 vigas cada uno. Por tanto, las metricas tendrian alta variabilidad y no sustentan una estimacion estable de generalizacion a la poblacion de estructuras. La particion sirve para verificar el flujo y la ausencia de solapamiento; se requiere una muestra mayor de vigas independientes para una evaluacion robusta."
+}
