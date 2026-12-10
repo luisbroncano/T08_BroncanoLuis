@@ -58,7 +58,7 @@ fila_datos_1based,linea_csv_con_encabezado,beam_id,case_id,unidad_delta_original
 57,58,V023,C02,mm,0.178149,0.178149,,conservada
 58,59,V023,C03,mm,0.234116,0.234116,,conservada
 59,60,V023,C04,mm,0.277505,0.277505,,conservada
-60,61,V023,C05,mm,0.330821,,conservada
+60,61,V023,C05,mm,0.330821,0.330821,,conservada
 61,62,V024,C01,mm,0.049065,0.049065,,conservada
 62,63,V024,C02,mm,0.070104,0.070104,,conservada
 63,64,V024,C03,mm,0.091683,0.091683,,conservada
